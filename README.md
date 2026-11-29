@@ -85,9 +85,9 @@ Single material by default. On a multi-tool printer:
 | 3    | TPU (95A)      | grip pads, snap catches, labels |
 
 - `two_rigid_materials`: PLA and PETG don't bond, and every hinge pairs one with
-  the other. Side gaps between them drop to `gap_between_materials` (0.1 mm)
-  and the axles print fully round, resting in their bores: no bridging. Each
-  bore is one `layer_height` wider than the axle, plus
+  the other. Side gaps between them drop to `gap_between_materials` (0.1 mm) and
+  the axles print fully round, resting in their bores: no bridging. Each bore is
+  one `layer_height` wider than the axle, plus
   `axle_clearance_between_materials` (0.15 mm) of free play: the layer steps of
   a round axle and its bore stick out about half a layer each, and with less
   room they interlock and the hinge prints locked. Print the hinge test coupon
