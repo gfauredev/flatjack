@@ -103,24 +103,8 @@ Single material by default. On a multi-tool printer:
   `two_rigid_materials` is on, and material 3 is empty without pads, catches or
   inlaid labels (the console warns).
 
-**Exporting for PLA + PETG:**
-
-1. Turn on `two_rigid_materials` (and any TPU options you want).
-2. Set `export_material = 1`, render (F6) and export `flatjack_mat1.stl` (PLA).
-3. Set `export_material = 2`, render and export `flatjack_mat2.stl` (PETG).
-4. With TPU options on, do the same for material 3.
-5. In the slicer, import the files together as one object with several parts
-   (they share the same origin, so they line up) and give each one its tool.
-
-From the command line:
-
-```bash
-openscad -D two_rigid_materials=true -D export_material=1 -o flatjack_mat1.stl flatjack.scad
-```
-
-```bash
-openscad -D two_rigid_materials=true -D export_material=2 -o flatjack_mat2.stl flatjack.scad
-```
+To export and slice in several materials, see
+[Multi-material print](#multi-material-print-orcaslicer).
 
 ## How it works
 
@@ -153,13 +137,74 @@ landscape it is only 3 mm behind the front edge, so use 80° in portrait only.
 
 ## Print
 
+### Single material
+
 - PLA or PETG, 0.2 mm layers, no supports, flat as exported. Brim only if your
   bed needs it.
 - Turn on elephant-foot compensation, or squish the first layer a bit less, and
   use good part cooling for the bridges.
 - After printing, flex each hinge a few times to break it free.
-- Too tight or too loose: adjust `part_gap` and `axle_clearance` (single
-  material), or `gap_between_materials` and `axle_clearance_between_materials`.
+- Too tight or too loose: adjust `part_gap` and `axle_clearance`.
+
+### Multi-material print (OrcaSlicer)
+
+PLA + PETG, with optional TPU. TPU needs a printer with a separate toolhead for
+it (e.g. a tool-changer): it doesn't feed reliably through a filament changer.
+
+**Export** one STL per material, all with the same settings. Run:
+
+```bash
+./export.sh
+```
+
+This writes `flatjack_mat1.stl` (PLA), `flatjack_mat2.stl` (PETG) and
+`flatjack_mat3.stl` (TPU grip pads). Add Customizer options as `-D` arguments,
+e.g. `./export.sh -D snap_catches=true` or `./export.sh -D grip_pads=false`.
+Without the script: turn on `two_rigid_materials` and `grip_pads`, then render
+and export each `export_material` (1, 2, 3) in turn, without changing anything
+else.
+
+Print the hinge test coupon first, the same way:
+
+```bash
+NAME=hinge_test ./export.sh -D 'view="hinge_test"'
+```
+
+**Load** the files in OrcaSlicer:
+
+1. Select a printer profile with one filament slot per material, and set the
+   slots to PLA, PETG and TPU (95A).
+2. Import all the STLs **at once** (select them together, or drag them in
+   together). When asked whether to load them as a single object with multiple
+   parts, answer yes. They share the same origin, so they fall into place: the
+   TPU pads sit flush in their pockets. If they appear as separate objects,
+   delete them and import again.
+3. In the object list, set each part's filament: `mat1` → PLA, `mat2` → PETG,
+   `mat3` → TPU.
+
+**Process settings:**
+
+- Layer height **and first layer height** = the `layer_height` you exported with
+  (0.2 mm by default). The model puts every axle gap and pad on whole layers
+  counted from the bed, so a different first layer shifts them.
+- Supports off. Brim only if your bed needs it.
+- Elephant-foot compensation about 0.1–0.15 mm. Keep the X-Y hole and contour
+  compensation at 0, since they would close the 0.1 mm gaps between the
+  materials.
+- Prime tower: needed on a single-nozzle printer with a filament changer. On a
+  tool-changer you can turn it off, but turn on ooze prevention if idle heads
+  drip.
+- Bed: textured PEI at about 60–65 °C suits all three filaments. PETG can tear
+  smooth PEI.
+- Use the filament presets' speeds. TPU must be slow (the generic TPU preset
+  limits its flow).
+
+**Check the preview** with the colour scheme set to filament. Around 1–5 mm up,
+each axle and its bore must be different colours, with a thin dark gap around
+the axle except along its bottom, where it rests on the bore floor.
+
+After printing, flex each hinge a few times. Too tight or too loose: adjust
+`axle_clearance_between_materials` and `gap_between_materials`.
 
 ## Unfold (about 5 s)
 
