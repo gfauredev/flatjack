@@ -95,14 +95,15 @@ Single material by default. On a multi-tool printer:
   in both materials first: it has the longest axle (K ↔ M) and the same side
   gaps.
 - `grip_pads`: TPU inlays on M's face under the phone, the lips' inner faces,
-  and the tie's feet. They stand `pad_protrusion` (0.4 mm) proud, so they touch
-  first and grip, except T1's feet, which print on the bed and stay flush. The
+  and T2's underside: at its rear end, then after every second tilt slot. They
+  stand `pad_protrusion` (0.4 mm) proud, so they touch first and grip. T1 has
+  none: its underside prints on the bed, where a pad can only be flush. The
   strips on M's face make the folded card that much thicker there.
 - `snap_catches`: small TPU bumps that click K, T1, T2 and the ledge shut. Tune
   the click with `catch_strength`.
-- `angle_labels`: each slot's angle written on the tie, as a flush TPU `inlay`
-  or `engrave`d. T2's labels print against the bed, since T2 flips over when
-  deployed: turn on elephant-foot compensation.
+- `angle_labels`: each slot's angle written on the tie, `engrave`d (default) or
+  as a flush TPU `inlay`. T2's labels print against the bed, since T2 flips over
+  when deployed: turn on elephant-foot compensation.
 - `export_material`: renders one material at a time. Material 2 is empty unless
   `two_rigid_materials` is on, and material 3 is empty without pads, catches or
   inlaid labels (the console warns).
