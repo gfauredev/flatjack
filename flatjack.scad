@@ -48,7 +48,7 @@ two_rigid_materials = false;
 gap_between_materials = 0.3; // [0.1:0.05:0.35]
 // Free play of an axle in a bore of the other rigid material (radial). One layer height is added on top, so the printed layer steps of the axle and bore cannot interlock
 axle_clearance_between_materials = 0.15; // [0.05:0.05:0.4]
-// TPU grip pads: phone-back strips on the back-rest, soft inner face on the lips, feet under T2 (rear end, then after every second slot)
+// TPU grip pads: phone-back strips on the back-rest, soft inner face on the lips, feet under T2 (rear end, then after every second slot), rounded caps on the ends of the kickstand foot
 grip_pads = false;
 // Depth of the TPU pad inlays
 pad_depth = 0.6; // [0.4:0.2:1.2]
@@ -111,6 +111,8 @@ axis_z = t / 2; // every hinge axis runs across the card at mid-thickness
 lip = t - round_to_layers(ledge_floor_thickness); // lip height above the ledge surface = ledge recess depth
 pad_t = ceil_to_layers(pad_depth);
 pad_up = pad_protrusion > 0 ? ceil_to_layers(pad_protrusion) : 0; // above the top face, whole layers
+foot_lift = grip_pads ? pad_up : 0; // the TPU caps on the ends of K's foot lift its crossbar off the table
+foot_z = kick_foot_radius + foot_lift; // crossbar axis height above the table, deployed
 label_d = ceil_to_layers(0.6);
 
 // ---------------- options and gaps ----------------
@@ -168,7 +170,8 @@ function kick_axis_at(x) = x + tie_to_top + top_bar_at(x) / 2; // M <-> K hinge,
 function kick_len_at(x) = sqrt(pow(kick_axis_at(x) + kick_foot_offset, 2) + pow(t / 2 - kick_foot_radius, 2));
 function kick_axis_world_at(a, x) = let (r = kick_axis_at(x) - u_foot) [r * cos(a), t / 2 + r * sin(a)];
 // distance from the foot hinge to the crossbar = slot position along the tie (deployed X)
-function slot_x_at(a, x) = let (q = kick_axis_world_at(a, x), dy = q[1] - kick_foot_radius) q[0] + sqrt(pow(kick_len_at(x), 2) - dy * dy);
+// (the slots are laid out for the bare crossbar on the table: the foot caps change the tilts by under 1°)
+function slot_x_at(a, x, h = kick_foot_radius) = let (q = kick_axis_world_at(a, x), dy = q[1] - h) q[0] + sqrt(pow(kick_len_at(x), 2) - dy * dy);
 function t2_slot_u_at(a, x) = 2 * x - u_foot - slot_x_at(a, x); // T2 slot centre, folded
 function tie_for_link(a) = bisect(function(m) t2_slot_u_at(a, m) < ledge_height, TIE_LO, TIE_HI);
 TIE_CANDIDATES =
@@ -188,11 +191,13 @@ u_prong_tip = ledge_height + t / 2 + ledge_depth + lip_thickness;
 u_bar0 = u_tie + t / 2 + part_gap; // front pull bar, just above the tie ends
 u_bar1 = u_bar0 + 2.2;
 slot_w = 2 * kick_foot_radius + 0.6;
-slot_h = ceil_to_layers(2 * kick_foot_radius + 0.3); // cut from the tie's deployed underside
+slot_h = ceil_to_layers(2 * kick_foot_radius + 0.3 + foot_lift); // cut from the tie's deployed underside
 
 function slot_x(a) = slot_x_at(a, u_tie);
 function t2_slot_u(a) = t2_slot_u_at(a, u_tie);
-function kick_angle(a) = let (q = kick_axis_world_at(a, u_tie)) atan2(q[1] - kick_foot_radius, slot_x(a) - q[0]); // K below horizontal
+// actual tilt and K angle below horizontal with the crossbar foot_z above the table, in the slot laid out for tilt a
+function real_tilt(a) = foot_lift == 0 ? a : bisect(function(m) slot_x_at(m, u_tie, foot_z) > slot_x(a), 20, 89.5);
+function kick_angle(a) = let (q = kick_axis_world_at(real_tilt(a), u_tie)) atan2(q[1] - foot_z, slot_x(a) - q[0]);
 
 // ---------------- tilt slots ----------------
 // T1 carries the steep tilts (slots before the T2 knuckle), T2 the shallow ones (behind its bore, before its
@@ -345,8 +350,30 @@ module pads_of(n) {
     sym() box(u_prong_tip + part_gap + 1, u_top0 - 1, front_bar ? y_rail_in + 0.4 : y_plug + 0.5, y_rail_out - 0.4, t - pad_t, t + pad_up);
     if (n == "P") // soft inner face of each lip
     sym() box(u_prong_tip - lip_thickness - pad_protrusion, u_prong_tip - lip_thickness + 0.8, y_plug + 0.4, y_prong - 0.9, 0, lip); // stands into the recess
+    if (n == "K") foot_caps();
     if (n == "T2") // feet (top when folded = deployed underside): the rear end, then the wall after every second slot
       for (f = t2_feet()) box(f[0], f[1], -y_t2 + 0.5, y_t2 - 0.5, t - pad_t, t + pad_up);
+  }
+}
+
+// Rounded TPU caps on both ends of K's foot crossbar, foot_lift proud (flat where they meet the bed): the stand
+// rests on them. Nothing sits beside the ends of the crossbar, so they are free to stand proud.
+// The rigid part loses the whole cap slab, including the corner the rounding leaves out.
+FOOT_CAP_ROUND = 0.8;
+module foot_caps(cut = false) {
+  if (grip_pads) {
+    r = foot_z;
+    u = -kick_foot_offset;
+    y0 = y_kick_out - min(2, 0.6 * (y_kick_out - y_kick_in)); // keeps the crossbar joined to the arms
+    sym() intersection() {
+        box(u - r, u + r, y0, y_kick_out + eps, 0, kick_foot_radius + r); // above the bed
+        if (cut) rod_y(u, kick_foot_radius, r, y0, y_kick_out + eps);
+        else hull() {
+            rod_y(u, kick_foot_radius, r, y0, y_kick_out - FOOT_CAP_ROUND);
+            translate([u, y_kick_out - FOOT_CAP_ROUND, kick_foot_radius]) rotate([-90, 0, 0])
+                rotate_extrude() translate([r - FOOT_CAP_ROUND, 0]) circle(FOOT_CAP_ROUND);
+          }
+      }
   }
 }
 
@@ -405,6 +432,7 @@ module tpu_of(n) {
 }
 module tpu_cut(n) {
   pads_of(n);
+  if (n == "K") foot_caps(cut=true);
   for (c = host_catches(n)) sym() catch_pocket(c);
   for (c = guest_catches(n)) sym() catch_recess(c);
   labels_of(n);
@@ -583,12 +611,13 @@ module dummy_phone(tp = 9) {
 }
 
 module stand_deployed(tilt) {
+  real = real_tilt(tilt);
   b = kick_angle(tilt);
-  kick_open = 180 - b - tilt - kick_drop;
-  echo(str("tilt ", tilt, " slotX ", slot_x(tilt), " K-angle ", b, " K-open ", kick_open));
+  kick_open = 180 - b - real - kick_drop;
+  echo(str("tilt ", tilt, " (actual ", real, ") slotX ", slot_x(tilt), " K-angle ", b, " K-open ", kick_open));
   part("T1");
   hinge_rot(u_tie, 180) part("T2");
-  hinge_rot(u_foot, -tilt) {
+  hinge_rot(u_foot, -real) {
     part("M");
     hinge_rot(ledge_height, -ledge_open) part("P");
     hinge_rot(u_kick, -kick_open) part("K");

@@ -99,6 +99,10 @@ Single material by default. On a multi-tool printer:
   stand `pad_protrusion` (0.4 mm) proud, so they touch first and grip. T1 has
   none: its underside prints on the bed, where a pad can only be flush. The
   strips on M's face make the folded card that much thicker there.
+  Both ends of K's foot crossbar also get rounded TPU caps, the same amount
+  proud, so the stand rests on them. The tilt slots get deeper to fit the
+  raised crossbar but keep their place, so each tilt comes out 0.2–0.7° steeper
+  than its label.
 - `snap_catches`: small TPU bumps that click K, T1, T2 and the ledge shut. Tune
   the click with `catch_strength`.
 - `angle_labels`: each slot's angle written on the tie, `engrave`d (default) or
