@@ -68,6 +68,8 @@ label_boldness = 0.22; // [0:0.02:0.4]
 layer_height = 0.2; // [0.08:0.02:0.32]
 // Gap between parts of the same material (side by side and end to end)
 part_gap = 0.35; // [0.2:0.05:0.6]
+// Gap between the ledge (prong sides, root link) and the tie part T1. In two materials both are rigid B (PETG), which fuses more easily
+ledge_tie_gap = 0.5; // [0.3:0.05:0.8]
 // Axle clearance between parts of the same material (radial), single-material prints
 axle_clearance = 0.40; // [0.2:0.05:0.7]
 // Radius of every hinge axle and pin
@@ -82,8 +84,8 @@ kick_foot_offset = 2.35; // [2:0.05:5]
 kick_foot_radius = 1.75; // [1.25:0.05:2.25]
 // Length over which the kickstand arms slope down into the foot (keeps the foot the lowest point)
 kick_foot_taper = 4; // [3:0.5:6]
-// Air gap between the ledge root link and the floor of the tie slot it rests in
-link_air_gap = 0.5; // [0.3:0.05:0.8]
+// Air gap under the ledge root link where it bridges over the tie (in two materials it rests on T2 and this is the gap over T1)
+link_air_gap = 0.8; // [0.3:0.05:1.2]
 // Where T2's free end sits when folded (the T1 heel bar ends one gap before it)
 tie_end_position = 6.2; // [5:0.1:10]
 
@@ -146,7 +148,7 @@ y_rail_in = y_prong + gap_ab; // M rail
 y_rail_out = y_rail_in + BANDS[2] * w_scale;
 y_kick_in = y_rail_out + gap_ab; // K arm
 y_kick_out = y_kick_in + BANDS[3] * w_scale; // = card_width / 2
-y_t1 = y_plug - part_gap; // T1 outer face (T1 and the prongs are the same material)
+y_t1 = y_plug - ledge_tie_gap; // T1 outer face, beside the prongs
 y_t1_in = y_t1 - 3.0 * w_scale; // T1 arm inner face (3 mm arms at base width: room for a digit)
 y_t2 = y_t1_in - gap_ab; // T2 outer face
 
@@ -224,9 +226,14 @@ ALL_TILTS = concat(T1_TILTS, T2_TILTS);
 
 // Root link: fills its T2 slot, minus gaps (T1 gets one matching notch)
 link_u = t2_slot_u(LINK_TILT); // = ledge hinge
-link_u0 = link_u - slot_w / 2 + part_gap;
-link_u1 = link_u + slot_w / 2 - part_gap;
-link_z0 = t - slot_h + ceil_to_layers(link_air_gap); // slot floor + air gap
+link_u0 = link_u - slot_w / 2 + ledge_tie_gap;
+link_u1 = link_u + slot_w / 2 - ledge_tie_gap;
+// Single material: it bridges the whole plug gap, an air gap above the slot floors. Two materials: it rests on
+// T2's slot floor (the other material, like the axles) and bridges only over T1's arms, whose notch is one air
+// gap deeper (the same material would fuse to it)
+link_air = ceil_to_layers(link_air_gap);
+link_z0 = t - slot_h + (two_rigid_materials ? 0 : link_air);
+t1_notch_h = slot_h + (two_rigid_materials ? link_air : 0);
 
 // ---------------- console report ----------------
 // Phone (thickness tp) sits on the ledge's front corner; its centre of gravity vs the tipping lines:
@@ -303,7 +310,7 @@ module bore(u, y0, y1) {
     }
 }
 // tilt slot across the tie, cut from its top or bottom face
-module slot_at(u, top = true) translate([u - slot_w / 2, -20, top ? t - slot_h : -eps]) cube([slot_w, 40, slot_h + eps]);
+module slot_at(u, top = true, h = slot_h) translate([u - slot_w / 2, -20, top ? t - h : -eps]) cube([slot_w, 40, h + eps]);
 
 // ---------------- TPU catches (3rd material) ----------------
 // A TPU bump is embedded in a host part and reaches across the gap into a recess in the guest part.
@@ -534,7 +541,7 @@ module part_T1() {
     }
     bore(u_foot, -(y_plug - gap_ab), y_plug - gap_ab); // M's foot axle
     for (a = T1_TILTS) slot_at(u_foot + slot_x(a), top=false); // underside: straddles K's crossbar
-    if (root_link) slot_at(link_u); // notch under the root link
+    if (root_link) slot_at(link_u, h=t1_notch_h); // notch under the root link
     tpu_cut("T1");
   }
 }

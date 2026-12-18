@@ -94,6 +94,10 @@ Single material by default. On a multi-tool printer:
   room they interlock and the hinge prints locked. Print the hinge test coupon
   in both materials first: it has the longest axle (K ↔ M) and the same side
   gaps.
+  The ledge and T1 are both PETG, so they keep a wider `ledge_tie_gap`
+  (0.5 mm) along the prongs and around the root link. The link rests on T2's
+  PLA slot floor, like the axles, and T1's notch under it is `link_air_gap`
+  (0.8 mm) deeper: a PETG bridge over PETG would sag and fuse.
 - `grip_pads`: TPU inlays on M's face under the phone, the lips' inner faces,
   and T2's underside: at its rear end, then after every second tilt slot. They
   stand `pad_protrusion` (0.4 mm) proud, so they touch first and grip. T1 has
@@ -212,7 +216,8 @@ each axle and its bore must be different colours, with a thin dark gap around
 the axle except along its bottom, where it rests on the bore floor.
 
 After printing, flex each hinge a few times. Too tight or too loose: adjust
-`axle_clearance_between_materials` and `gap_between_materials`.
+`axle_clearance_between_materials`, `gap_between_materials` and, between
+the ledge and T1, `ledge_tie_gap`.
 
 ## Unfold (about 5 s)
 
