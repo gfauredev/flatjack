@@ -48,10 +48,12 @@ two_rigid_materials = false;
 gap_between_materials = 0.3; // [0.1:0.05:0.35]
 // Free play of an axle in a bore of the other rigid material (radial). One layer height is added on top, so the printed layer steps of the axle and bore cannot interlock
 axle_clearance_between_materials = 0.15; // [0.05:0.05:0.4]
-// TPU grip pads: phone-back strips on the back-rest, soft inner face on the lips, feet under the tie (flush inlays)
+// TPU grip pads: phone-back strips on the back-rest, soft inner face on the lips, feet under the tie (inlays)
 grip_pads = false;
 // Depth of the TPU pad inlays
 pad_depth = 0.6; // [0.4:0.2:1.2]
+// How far the pads stand proud of the surface, for grip. T1's feet print on the bed, so they stay flush
+pad_protrusion = 0.4; // [0:0.2:1]
 // TPU snap catches that keep the folded card shut: kickstand, T1, T2 and ledge each click into place
 snap_catches = false;
 // How far each catch bump reaches into its recess (firmer click when larger)
@@ -108,6 +110,7 @@ t = round_to_layers(thickness); // card thickness
 axis_z = t / 2; // every hinge axis runs across the card at mid-thickness
 lip = t - round_to_layers(ledge_floor_thickness); // lip height above the ledge surface = ledge recess depth
 pad_t = ceil_to_layers(pad_depth);
+pad_up = pad_protrusion > 0 ? ceil_to_layers(pad_protrusion) : 0; // above the top face, whole layers
 label_d = ceil_to_layers(0.6);
 
 // ---------------- options and gaps ----------------
@@ -324,17 +327,17 @@ module catch_recess(c) catch_frame(c) hull() {
 function host_catches(n) = snap_catches ? [for (c = CATCHES) if (c[0] == n) c] : [];
 function guest_catches(n) = snap_catches ? [for (c = CATCHES) if (c[1] == n) c] : [];
 
-// ---------------- TPU pads (flush inlays: the pocket and the pad are the same shape) ----------------
+// ---------------- TPU pads (inlays standing pad_protrusion proud: the pocket is cut with the pad's shape) ----------------
 module pads_of(n) {
   if (grip_pads) {
     if (n == "M") // phone-back strips
-    sym() box(u_prong_tip + part_gap + 1, u_top0 - 1, front_bar ? y_rail_in + 0.4 : y_plug + 0.5, y_rail_out - 0.4, t - pad_t, t);
+    sym() box(u_prong_tip + part_gap + 1, u_top0 - 1, front_bar ? y_rail_in + 0.4 : y_plug + 0.5, y_rail_out - 0.4, t - pad_t, t + pad_up);
     if (n == "P") // soft inner face of each lip
-    sym() box(u_prong_tip - lip_thickness, u_prong_tip - lip_thickness + 0.8, y_plug + 0.4, y_prong - 0.9, 0, lip);
+    sym() box(u_prong_tip - lip_thickness - pad_protrusion, u_prong_tip - lip_thickness + 0.8, y_plug + 0.4, y_prong - 0.9, 0, lip); // stands into the recess
     if (n == "T1") // feet (deployed underside)
     sym() box(ledge_height + slot_w / 2 + 1, min(ledge_height + 9, u_foot + min([99, for (a = T1_TILTS) slot_x(a)]) - slot_w / 2 - 1), y_t1_in + 0.4, y_t1 - 0.4, 0, pad_t);
     if (n == "T2") // rear foot (top when folded)
-    box(tie_end_position + 1.5, min(12.8, min([99, for (a = T2_TILTS) t2_slot_u(a)]) - slot_w / 2 - 1), -y_t2 + 0.5, y_t2 - 0.5, t - pad_t, t);
+    box(tie_end_position + 1.5, min(12.8, min([99, for (a = T2_TILTS) t2_slot_u(a)]) - slot_w / 2 - 1), -y_t2 + 0.5, y_t2 - 0.5, t - pad_t, t + pad_up);
   }
 }
 
