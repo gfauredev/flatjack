@@ -85,13 +85,16 @@ Single material by default. On a multi-tool printer:
 | 3    | TPU (95A)      | grip pads, snap catches, labels |
 
 - `two_rigid_materials`: PLA and PETG don't bond, and every hinge pairs one with
-  the other. Side gaps between them drop to `gap_between_materials` (0.1 mm) and
-  the axles print fully round, resting in their bores: no bridging. Each bore is
+  the other. The axles print fully round, resting in their bores: no
+  bridging. Side gaps between the two materials are `gap_between_materials`
+  (0.3 mm): at 0.1 mm the nozzle smeared each wall into its neighbour and the
+  whole stand printed locked. Each bore is
   one `layer_height` wider than the axle, plus
   `axle_clearance_between_materials` (0.15 mm) of free play: the layer steps of
   a round axle and its bore stick out about half a layer each, and with less
   room they interlock and the hinge prints locked. Print the hinge test coupon
-  in both materials first: its axle is the longest one, K ↔ M.
+  in both materials first: it has the longest axle (K ↔ M) and the same side
+  gaps.
 - `grip_pads`: flush TPU inlays on M's face under the phone, the lips' inner
   faces, and the tie's feet.
 - `snap_catches`: small TPU bumps that click K, T1, T2 and the ledge shut. Tune
@@ -189,8 +192,7 @@ NAME=hinge_test ./export.sh -D 'view="hinge_test"'
   counted from the bed, so a different first layer shifts them.
 - Supports off. Brim only if your bed needs it.
 - Elephant-foot compensation about 0.1–0.15 mm. Keep the X-Y hole and contour
-  compensation at 0, since they would close the 0.1 mm gaps between the
-  materials.
+  compensation at 0, since they change the gaps between the materials.
 - Prime tower: needed on a single-nozzle printer with a filament changer. On a
   tool-changer you can turn it off, but turn on ooze prevention if idle heads
   drip.

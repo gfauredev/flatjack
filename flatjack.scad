@@ -42,10 +42,10 @@ ledge_angle = 87; // [75:0.5:90]
 /* [Materials (multi-tool printers)] */
 // Which material to render/export. Export one STL per material, load them as parts of one object in the slicer and assign tools. All = everything (preview)
 export_material = "all"; // [all:All materials, 1:Back-rest M + T2; PLA recommended, 2:Kickstand K + ledge P + T1; PETG recommended, 3:Pads + catches + labels; TPU mandatory]
-// Two rigid materials that do not bond (e.g. PLA + PETG): every hinge pairs A with B, so clearances can be tight and axles print resting on their bores (no bridging)
+// Two rigid materials that do not bond (e.g. PLA + PETG): every hinge pairs A with B, so axles print resting on their bores (no bridging)
 two_rigid_materials = false;
-// Side gap between parts of different rigid materials
-gap_between_materials = 0.1; // [0.05:0.05:0.35]
+// Side gap between parts of different rigid materials. Below about 0.25 mm the nozzle smears each wall into its neighbour and the parts lock
+gap_between_materials = 0.3; // [0.1:0.05:0.35]
 // Free play of an axle in a bore of the other rigid material (radial). One layer height is added on top, so the printed layer steps of the axle and bore cannot interlock
 axle_clearance_between_materials = 0.15; // [0.05:0.05:0.4]
 // TPU grip pads: phone-back strips on the back-rest, soft inner face on the lips, feet under the tie (flush inlays)
@@ -483,7 +483,10 @@ module part_T1() {
   difference() {
     union() {
       sym() knuckle_bar(u_foot - t / 2, u_tie + t / 2, y_t1_in, y_t1, round_start=true, round_end=true); // arms
-      knuckle_bar(u_foot - t / 2, tie_end_position - gap_ab, -y_t1, y_t1, round_start=true); // heel crossbar
+      intersection() { // heel crossbar, its rounded end clipped one gap before T2's free end
+        knuckle_bar(u_foot - t / 2, tie_end_position - gap_ab, -y_t1, y_t1, round_start=true);
+        box(u_foot - t / 2, tie_end_position - gap_ab, -y_t1, y_t1);
+      }
       // wider where T1 faces M (heel and legs, and above the prong tips), not where it faces the prongs
       sym() knuckle_bar(u_foot - t / 2, ledge_height - t / 2 - 0.5, y_t1 - eps, y_plug - gap_ab, round_start=true);
       if (!front_bar) sym() knuckle_bar(u_prong_tip + end_gap + 0.5, u_tie + t / 2, y_t1 - eps, y_plug - gap_ab, round_end=true);
