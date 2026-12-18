@@ -95,9 +95,11 @@ Single material by default. On a multi-tool printer:
   in both materials first: it has the longest axle (K ↔ M) and the same side
   gaps.
   The ledge and T1 are both PETG, so they keep a wider `ledge_tie_gap`
-  (0.5 mm) along the prongs and around the root link. The link rests on T2's
-  PLA slot floor, like the axles, and T1's notch under it is `link_air_gap`
-  (0.8 mm) deeper: a PETG bridge over PETG would sag and fuse.
+  (0.5 mm) along the prongs and around the root link. The link's middle
+  rests on T2's PLA slot floor, like the axles. Over T1's arms the link is
+  only 2 mm tall and bridges about 5 mm, `link_air_gap` (0.8 mm) above a
+  shallow notch, so T1 keeps 3.2 mm under it. A PLA layer between them would
+  have nothing to hold it: it would print as a loose sliver.
 - `grip_pads`: TPU inlays on M's face under the phone, the lips' inner faces,
   and T2's underside: at its rear end, then after every second tilt slot. They
   stand `pad_protrusion` (0.4 mm) proud, so they touch first and grip. T1 has

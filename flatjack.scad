@@ -228,12 +228,14 @@ ALL_TILTS = concat(T1_TILTS, T2_TILTS);
 link_u = t2_slot_u(LINK_TILT); // = ledge hinge
 link_u0 = link_u - slot_w / 2 + ledge_tie_gap;
 link_u1 = link_u + slot_w / 2 - ledge_tie_gap;
-// Single material: it bridges the whole plug gap, an air gap above the slot floors. Two materials: it rests on
-// T2's slot floor (the other material, like the axles) and bridges only over T1's arms, whose notch is one air
-// gap deeper (the same material would fuse to it)
+// Single material: it bridges the whole plug gap, an air gap above the slot floors. Two materials: its middle
+// rests on T2's slot floor (the other material, like the axles); over T1's arms (the same material) it is only
+// LINK_SIDE_H tall and bridges an air gap above a shallow notch, so T1 stays thick under it
 link_air = ceil_to_layers(link_air_gap);
-link_z0 = t - slot_h + (two_rigid_materials ? 0 : link_air);
-t1_notch_h = slot_h + (two_rigid_materials ? link_air : 0);
+LINK_SIDE_H = round_to_layers(2); // two materials: link height over T1's arms
+link_z0 = t - slot_h + (two_rigid_materials ? 0 : link_air); // underside of its middle (over T2)
+link_side_z0 = two_rigid_materials ? t - LINK_SIDE_H : link_z0; // underside over T1's arms and beyond
+t1_notch_h = two_rigid_materials ? t - link_side_z0 + link_air : slot_h; // one air gap under the link
 
 // ---------------- console report ----------------
 // Phone (thickness tp) sits on the ledge's front corner; its centre of gravity vs the tipping lines:
@@ -492,12 +494,15 @@ module part_P() {
       if (root_link) {
         // fills the T2 slot over the ledge hinge; its top follows the hinge curve
         intersection() {
-          box(link_u0, link_u1, -y_plug, y_plug, link_z0, t);
+          union() {
+            box(link_u0, link_u1, -y_plug, y_plug, link_side_z0, t);
+            box(link_u0, link_u1, -(y_t1_in - ledge_tie_gap), y_t1_in - ledge_tie_gap, link_z0, t); // two materials: middle down on T2's slot floor
+          }
           knuckle_bar(ledge_height - t / 2, max(link_u1, ledge_height) + 1, -y_plug - eps, y_plug + eps, round_start=true);
         }
         // fused into the prongs, only inside them
         sym() intersection() {
-            box(link_u0, link_u1, y_plug - eps, y_plug + 0.5, link_z0, t);
+            box(link_u0, link_u1, y_plug - eps, y_plug + 0.5, link_side_z0, t);
             knuckle_bar(ledge_height - t / 2, u_prong_tip, y_plug - eps, y_plug + 0.5, round_start=true);
           }
       }
