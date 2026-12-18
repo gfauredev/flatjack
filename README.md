@@ -85,11 +85,10 @@ Single material by default. On a multi-tool printer:
 | 3    | TPU (95A)      | grip pads, snap catches, labels |
 
 - `two_rigid_materials`: PLA and PETG don't bond, and every hinge pairs one with
-  the other. The axles print fully round, resting in their bores: no
-  bridging. Side gaps between the two materials are `gap_between_materials`
-  (0.3 mm): at 0.1 mm the nozzle smeared each wall into its neighbour and the
-  whole stand printed locked. Each bore is
-  one `layer_height` wider than the axle, plus
+  the other. The axles print fully round, resting in their bores: no bridging.
+  Side gaps between the two materials are `gap_between_materials` (0.3 mm): at
+  0.1 mm the nozzle smeared each wall into its neighbour and the whole stand
+  printed locked. Each bore is one `layer_height` wider than the axle, plus
   `axle_clearance_between_materials` (0.15 mm) of free play: the layer steps of
   a round axle and its bore stick out about half a layer each, and with less
   room they interlock and the hinge prints locked. Print the hinge test coupon
@@ -97,8 +96,8 @@ Single material by default. On a multi-tool printer:
   gaps.
 - `grip_pads`: TPU inlays on M's face under the phone, the lips' inner faces,
   and the tie's feet. They stand `pad_protrusion` (0.4 mm) proud, so they touch
-  first and grip, except T1's feet, which print on the bed and stay flush.
-  The strips on M's face make the folded card that much thicker there.
+  first and grip, except T1's feet, which print on the bed and stay flush. The
+  strips on M's face make the folded card that much thicker there.
 - `snap_catches`: small TPU bumps that click K, T1, T2 and the ledge shut. Tune
   the click with `catch_strength`.
 - `angle_labels`: each slot's angle written on the tie, as a flush TPU `inlay`
@@ -182,8 +181,8 @@ NAME=hinge_test ./export.sh -D 'view="hinge_test"'
 2. Import all the STLs **at once** (select them together, or drag them in
    together). When asked whether to load them as a single object with multiple
    parts, answer yes. They share the same origin, so they fall into place: the
-   TPU pads sit in their pockets. If they appear as separate objects,
-   delete them and import again.
+   TPU pads sit in their pockets. If they appear as separate objects, delete
+   them and import again.
 3. In the object list, set each part's filament: `mat1` → PLA, `mat2` → PETG,
    `mat3` → TPU.
 
