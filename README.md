@@ -23,6 +23,9 @@ Deployed, M, K and the tie form a closed triangle. The tie only carries tension
 and K's crossbar is held down by the phone's weight, so the stand relies neither
 on table friction nor on hinge friction.
 
+For a desktop synth or drum machine, see the [Digitakt stand](DIGITAKT.md):
+two twist-lock telescoping risers giving 10–35° in 5° steps.
+
 ## Quick start
 
 1. Open `flatjack.scad` in OpenSCAD (2021.01 or newer) and open **Window ›
