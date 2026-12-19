@@ -59,7 +59,7 @@ snap_catches = false;
 // How far each catch bump reaches into its recess (firmer click when larger)
 catch_strength = 0.4; // [0.2:0.05:0.8]
 // Tilt angle written on the tie, on the stop wall right behind each slot. Inlay = flush TPU, engrave = cut 0.6 mm deep
-angle_labels = "engrave"; // [inlay:Inlaid (TPU), engrave:Engraved, none:None]
+angle_labels = "none"; // [inlay:Inlaid (TPU), engrave:Engraved, none:None]
 // Extra stroke thickness on each side of the label digits (0.22 gives ~0.7 mm strokes with open 0, 6, 8)
 label_boldness = 0.22; // [0:0.02:0.4]
 

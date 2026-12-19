@@ -2,10 +2,11 @@
 lang: en-US
 ---
 
-# FlatJack
+# FlatJack folding stand
 
 A one-piece, print-in-place phone stand that folds into a 70 × 40 × 6 mm card.
-It holds a phone at 40–80° in portrait or landscape, with room for a USB-C plug.
+It holds a phone at 40–80° in portrait (with room for a USB-C plug) or
+landscape.
 
 All parts nest side by side in one 6 mm layer, like a Swiss Army card, and every
 hinge axis runs across the width:
@@ -25,12 +26,13 @@ on table friction nor on hinge friction.
 ## Quick start
 
 1. Open `flatjack.scad` in OpenSCAD (2021.01 or newer) and open **Window ›
-   Customizer**.
-2. Set `card_length` and `card_width` (**Size**) and `layer_height` (**Print
-   fit**).
-3. Check `view = deployed` to see the stand set up with a dummy phone.
-4. Print `view = hinge_test` first (about 10 minutes, see [Hinges](#hinges)).
-5. Render `view = print` and export the STL.
+   Customizer**
+2. Set `layer_height` (**Print fit**) to your printer’s
+3. Set desired `card_length` and `card_width` (**Size**)
+4. Check `view = deployed` to see the stand set up with a dummy phone
+5. Consider printing `view = hinge_test` first (about 10 minutes, see
+   [Hinges](#hinges)) to test
+6. Render `view = print` and export the STL(s)
 
 After each render, the console lists the size and volume, the tilt slots made
 (and skipped), the sideways support widths, and for each tilt the tipping
@@ -93,22 +95,20 @@ Single material by default. On a multi-tool printer:
   a round axle and its bore stick out about half a layer each, and with less
   room they interlock and the hinge prints locked. Print the hinge test coupon
   in both materials first: it has the longest axle (K ↔ M) and the same side
-  gaps.
-  The ledge and T1 are both PETG, so they keep a wider `ledge_tie_gap`
-  (0.5 mm) along the prongs and around the root link. The link's middle
-  rests on T2's PLA slot floor, like the axles. Over T1's arms the link is
-  only 2 mm tall and bridges about 5 mm, `link_air_gap` (0.8 mm) above a
-  shallow notch, so T1 keeps 3.2 mm under it. A PLA layer between them would
-  have nothing to hold it: it would print as a loose sliver.
+  gaps. The ledge and T1 are both PETG, so they keep a wider `ledge_tie_gap`
+  (0.5 mm) along the prongs and around the root link. The link's middle rests on
+  T2's PLA slot floor, like the axles. Over T1's arms the link is only 2 mm tall
+  and bridges about 5 mm, `link_air_gap` (0.8 mm) above a shallow notch, so T1
+  keeps 3.2 mm under it. A PLA layer between them would have nothing to hold it:
+  it would print as a loose sliver.
 - `grip_pads`: TPU inlays on M's face under the phone, the lips' inner faces,
   and T2's underside: at its rear end, then after every second tilt slot. They
   stand `pad_protrusion` (0.4 mm) proud, so they touch first and grip. T1 has
   none: its underside prints on the bed, where a pad can only be flush. The
-  strips on M's face make the folded card that much thicker there.
-  Both ends of K's foot crossbar also get rounded TPU caps, the same amount
-  proud, so the stand rests on them. The tilt slots get deeper to fit the
-  raised crossbar but keep their place, so each tilt comes out 0.2–0.7° steeper
-  than its label.
+  strips on M's face make the folded card that much thicker there. Both ends of
+  K's foot crossbar also get rounded TPU caps, the same amount proud, so the
+  stand rests on them. The tilt slots get deeper to fit the raised crossbar but
+  keep their place, so each tilt comes out 0.2–0.7° steeper than its label.
 - `snap_catches`: small TPU bumps that click K, T1, T2 and the ledge shut. Tune
   the click with `catch_strength`.
 - `angle_labels`: each slot's angle written on the tie, `engrave`d (default) or
@@ -218,8 +218,8 @@ each axle and its bore must be different colours, with a thin dark gap around
 the axle except along its bottom, where it rests on the bore floor.
 
 After printing, flex each hinge a few times. Too tight or too loose: adjust
-`axle_clearance_between_materials`, `gap_between_materials` and, between
-the ledge and T1, `ledge_tie_gap`.
+`axle_clearance_between_materials`, `gap_between_materials` and, between the
+ledge and T1, `ledge_tie_gap`.
 
 ## Unfold (about 5 s)
 
